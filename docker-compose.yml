@@ -1,0 +1,28 @@
+# Start:  docker compose up -d
+# Stop:   docker compose down      (the data in ./ha_config is kept)
+# Logs:   docker compose logs -f homeassistant
+
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    restart: unless-stopped
+    ports:
+      # 127.0.0.1 means that only this PC can open the port directly.
+      # Other devices on the Wi-Fi cannot reach it.
+      - "127.0.0.1:8123:8123"
+    volumes:
+      # Persistent config: accounts, settings and history survive a restart.
+      # This folder is in .gitignore because it contains private data.
+      - ./ha_config:/config
+    networks:
+      - ha_net
+
+networks:
+  ha_net:
+    ipam:
+      config:
+        # A fixed subnet, so that Home Assistant can be told exactly which
+        # addresses to trust. Programs on this PC, such as the optional
+        # tunnel, appear to Home Assistant as 172.30.0.1.
+        - subnet: 172.30.0.0/24

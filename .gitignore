@@ -1,0 +1,25 @@
+# Secrets (tokens, passwords)
+.env
+.env.*
+!.env.example
+
+# Real config (real MQTT prefix, real domain); only the example is committed
+config.json
+config.yaml
+config.local.*
+
+# Home Assistant config folder (database, logins, internal secrets)
+ha_config/
+
+# Cloudflare Tunnel credentials
+.cloudflared/
+
+# Python virtual environment and cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Private notes
+private/
+*.private.md

@@ -1,0 +1,65 @@
+# Home Assistant dashboard for the Mock Heart Rate Monitor.
+# Paste it in the raw configuration editor of an empty dashboard.
+title: Heart Monitor
+views:
+  - title: Heart Monitor
+    path: heart
+    icon: mdi:heart-pulse
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Live
+            icon: mdi:heart-pulse
+          - type: gauge
+            entity: sensor.mock_heart_rate_monitor_heart_rate
+            name: Heart rate
+            min: 40
+            max: 180
+            needle: true
+            segments:
+              - from: 40
+                color: "#5c6bc0"   # sleeping
+              - from: 60
+                color: "#43a047"   # calm
+              - from: 100
+                color: "#fb8c00"   # between calm and exercising
+              - from: 130
+                color: "#e53935"   # exercising
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.mock_heart_rate_monitor_activity
+            name: Activity
+          - type: tile
+            entity: sensor.mock_heart_rate_monitor_blood_oxygen
+            name: Blood oxygen
+          - type: tile
+            entity: sensor.mock_heart_rate_monitor_body_temperature
+            name: Temperature
+          - type: tile
+            entity: sensor.mock_heart_rate_monitor_battery
+            name: Battery
+      - type: grid
+        cards:
+          - type: heading
+            heading: History
+            icon: mdi:chart-line
+          - type: history-graph
+            title: Heart rate (last hour)
+            hours_to_show: 1
+            entities:
+              - entity: sensor.mock_heart_rate_monitor_heart_rate
+                name: Heart rate
+            grid_options:
+              columns: full
+          - type: history-graph
+            title: Activity (last hour)
+            hours_to_show: 1
+            entities:
+              - entity: sensor.mock_heart_rate_monitor_activity
+                name: Activity
+            grid_options:
+              columns: full
