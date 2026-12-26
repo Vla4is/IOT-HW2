@@ -256,7 +256,7 @@ the default prefix `homeassistant`, and devices of strangers can appear.
 - a window with live values and a green text **MQTT: Connected**
 - lines that start with `[MQTT]` in the terminal
 - in Home Assistant, under **Settings** > **Devices & services** > **MQTT**: the device
-  **Mock Heart Rate Monitor** with 5 sensors
+  **Mock Heart Rate Monitor** with 5 sensors and a **Find my device** button
 
 Keep the window open. Closing it stops the device.
 
@@ -299,6 +299,9 @@ Two-factor authentication is recommended: click your name at the bottom left, th
 **Security** > **Multi-factor authentication modules**.
 
 ### O1. Let Home Assistant accept the tunnel
+
+**Do not skip this step.** Without it, Home Assistant refuses every visitor from the tunnel
+and your phone only shows `400: Bad Request`.
 
 1. Go to **Settings** > **System** > **Network** and find **HTTP server**.
 2. Under **Reverse proxy**, turn on **Trust X-Forwarded-For** and add this address to

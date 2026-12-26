@@ -1,8 +1,9 @@
-"""Sends the simulated data to Home Assistant through an MQTT broker.
+"""Sends the simulated data to Home Assistant through an MQTT broker, and
+listens for the "Find my device" command.
 
 paho-mqtt runs the network in a background thread. The on_... functions below
 are called from that thread, so they must never touch the Tkinter window. They
-only set self.status, which the window reads by itself.
+only set self.status or a yes/no flag, which the window reads by itself.
 """
 
 import json
@@ -34,10 +35,12 @@ class MqttPublisher:
         self.discovery_topic = f"{prefix}/device/{DEVICE_ID}/config"
         self.state_topic = f"{prefix}/{DEVICE_ID}/state"
         self.availability_topic = f"{prefix}/{DEVICE_ID}/availability"
+        self.find_topic = f"{prefix}/{DEVICE_ID}/find"  # commands TO this program
         self.ha_status_topic = f"{prefix}/status"
 
         self.status = "Connecting..."      # shown in the window
         self.connected = threading.Event()  # a thread-safe yes/no flag
+        self.find_requested = threading.Event()  # set by "Find my device"
         self.last_state = None              # sent again after a reconnect
         self.removing = False               # True only for --remove
 
@@ -94,6 +97,7 @@ class MqttPublisher:
         if not self.removing:
             # Subscribe here, so that it also happens after every reconnect.
             client.subscribe(self.ha_status_topic, qos=1)
+            client.subscribe(self.find_topic, qos=1)
             self._announce()
 
     def _on_connect_fail(self, client, userdata):
@@ -110,6 +114,13 @@ class MqttPublisher:
         if message.topic == self.ha_status_topic and message.payload == b"online":
             print("[MQTT] Home Assistant is online, announcing again")
             self._announce()
+
+        # The button was pressed in Home Assistant. Anything else than "FIND" is
+        # ignored, and so is an old message that the broker kept (retained).
+        if (message.topic == self.find_topic and message.payload == b"FIND"
+                and not message.retain):
+            print("[MQTT] find my device")
+            self.find_requested.set()  # the window sees this flag and blinks
 
     # ---------- Helpers ----------
 
@@ -145,7 +156,7 @@ class MqttPublisher:
             return False
 
     def discovery_message(self):
-        """One message that describes the device and all of its sensors."""
+        """One message that describes the device, its sensors and its button."""
         return {
             "device": {
                 "identifiers": [DEVICE_ID],
@@ -154,7 +165,7 @@ class MqttPublisher:
                 "model": "Simulated wearable",
             },
             "origin": {"name": "Mock heart rate script", "sw_version": "1.0"},
-            # These two topics are shared by all sensors below.
+            # These two topics are shared by everything below.
             "state_topic": self.state_topic,
             "availability_topic": self.availability_topic,
             "components": {
@@ -173,5 +184,14 @@ class MqttPublisher:
                 "activity": sensor(
                     "activity", "Activity", device_class="enum",
                     options=["sleeping", "calm", "exercising"]),
+                # A button works the other way: Home Assistant sends "FIND" to us.
+                "find": {
+                    "platform": "button",
+                    "unique_id": f"{DEVICE_ID}_find",
+                    "name": "Find my device",
+                    "icon": "mdi:bell-ring",
+                    "command_topic": self.find_topic,
+                    "payload_press": "FIND",
+                },
             },
         }

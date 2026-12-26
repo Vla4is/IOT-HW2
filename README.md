@@ -15,6 +15,7 @@ window, and the live values appear on a Home Assistant dashboard.
 - Changes gradually to a new mode in 30 to 60 seconds, like a real body
 - Appears in Home Assistant by itself, without creating sensors by hand
 - Shows "unavailable" when the program stops, even after a crash
+- Has a "Find my device" button in Home Assistant that makes a fake LED in the window blink
 - Reconnects by itself, and announces itself again when Home Assistant restarts
 
 | Mode | Heart rate (bpm) | Blood oxygen (%) | Temperature (°C) |
@@ -29,7 +30,7 @@ window, and the live values appear on a Home Assistant dashboard.
  YOUR COMPUTER                                         INTERNET
 +--------------------------------+
 | Python program (main.py)       |   MQTT, port 1883   +--------------------+
-|   ui.py          window        | ------------------> | broker.hivemq.com  |
+|   ui.py          window        | <-----------------> | broker.hivemq.com  |
 |   simulation.py  values        |                     | (public broker)    |
 |   mqtt_client.py messages      |                     +--------------------+
 +--------------------------------+                               |
@@ -50,7 +51,7 @@ window, and the live values appear on a Home Assistant dashboard.
 ## How it works
 
 1. **Discovery.** After connecting, the program sends one message that describes the device
-   and its 5 sensors. Home Assistant reads it and creates the sensors.
+   with its 5 sensors and its button. Home Assistant reads it and creates them.
 2. **State.** Every 5 seconds, and directly after a button press, the program sends one
    message with all values:
 
@@ -62,12 +63,15 @@ window, and the live values appear on a Home Assistant dashboard.
    closes. If it crashes, the broker sends `offline` for it. This is called the last will.
 4. **Home Assistant restart.** Home Assistant sends `online` to the status topic when it
    starts. The program then sends its discovery, availability and state again.
+5. **Find my device.** This goes the other way. Pressing the button in Home Assistant sends
+   `FIND` to the program, and the LED in the window blinks and beeps for 10 seconds.
 
 | Topic | Content | Retained |
 |---|---|---|
 | `<prefix>/device/mock_heart_rate_monitor/config` | discovery | yes |
 | `<prefix>/mock_heart_rate_monitor/state` | values | no |
 | `<prefix>/mock_heart_rate_monitor/availability` | `online` / `offline` | yes |
+| `<prefix>/mock_heart_rate_monitor/find` | `FIND`, sent by Home Assistant | no |
 | `<prefix>/status` | sent by Home Assistant | no |
 
 *Retained* means that the broker keeps the last message for new subscribers.

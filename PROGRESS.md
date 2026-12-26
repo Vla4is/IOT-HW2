@@ -58,19 +58,27 @@ No secrets, real domain or real MQTT prefix in this file.
 - [ ] 7. Clean-up: 164 devices of strangers were discovered while the default
       "homeassistant" prefix was active; remove them (waiting for my OK)
 
-## Step 5: Cloudflare Tunnel and phone (tunnel.py written, tunnel not started)
-- Verified: tunnel.py reads the token without showing it, and gives a clear message when
+## Step 5: Cloudflare Tunnel and phone (works, reported by me)
+- Verified (simplified version, fake tokens): tunnel.py hides the token, and gives a clear message when
   cloudflared or the token is missing or the token is wrong
 - Verified: Home Assistant sees programs on this PC as 172.30.0.1, so the trusted proxy
   172.30.0.0/24 is still right
-- Missing: trusted proxy setting in Home Assistant, the `ha` address in Cloudflare with
-  service URL http://127.0.0.1:8123, first start of the tunnel, phone test
+- Verified: the tunnel connects to Cloudflare, and the address exists
+- Reported by me: Home Assistant opens through the tunnel, after fixing the service URL
+- Missing: phone app test on mobile data, if not done yet
 - Missing: I confirm that my password is strong and unique (I chose no 2FA)
 
 ## Needed for later steps
 - Cloudflare step: `TUNNEL_TOKEN` in `.env` has a valid format, but was not used to connect yet
 - Cloudflare step: the domain is "Active" in Cloudflare (confirmed by me)
 - Phone step: install the Home Assistant app
+
+## Extra feature: Find my device (code done)
+- A button in Home Assistant sends "FIND"; the fake LED in the window blinks and beeps for 10 s
+- Verified on the real broker with a temporary prefix: blinks 10 s and ends off, a second
+  press starts the 10 s again, other messages are ignored
+- Verified: Home Assistant's own validation code accepts the button
+- Missing: restart main.py, paste the new dashboard.yaml, press the button on my phone
 
 ## Step 6: Documentation and hand-in (waiting for screenshots)
 

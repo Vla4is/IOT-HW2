@@ -42,6 +42,17 @@ views:
           - type: tile
             entity: sensor.mock_heart_rate_monitor_battery
             name: Battery
+          - type: button
+            entity: button.mock_heart_rate_monitor_find_my_device
+            name: Find my device
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.mock_heart_rate_monitor_find_my_device
+            grid_options:
+              columns: full
+              rows: 2
       - type: grid
         cards:
           - type: heading
